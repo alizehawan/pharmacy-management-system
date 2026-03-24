@@ -1,0 +1,679 @@
+drop database pharmacyproject1
+CREATE DATABASE  project;
+USE project;
+
+--**********************************************************TABLES & INSERTION******************************************************************************--
+
+-- 1. MEDICINE CATEGORIES
+CREATE TABLE CATEGRY1 (
+    Cat_ID INT IDENTITY(1,1) PRIMARY KEY,
+    Cat_Name VARCHAR(70) NOT NULL UNIQUE,
+);
+INSERT INTO CATEGRY1 (Cat_Name) VALUES
+('Pain Relief'),
+('Antibiotics'),
+('Vitamins & Supplements'),
+('Allergy Medicines'),
+('Diabetes Control'),
+('Cold & Flu'),
+('Digestive Health');
+Select * from CATEGRY1 order by Cat_ID;
+
+-- 2. MEDICINES
+CREATE TABLE MEDS1 (
+    Med_ID INT IDENTITY(1,1) PRIMARY KEY,
+    Med_Name VARCHAR(255) NOT NULL,
+    Med_Qty INT NOT NULL DEFAULT 0,
+    Cat_ID INT,
+    Med_Price DECIMAL(10,2) NOT NULL,
+    Location_Rack VARCHAR(50),
+    Min_Stock_Level INT DEFAULT 10,
+    FOREIGN KEY (Cat_ID) REFERENCES CATEGRY1(Cat_ID) ON DELETE SET NULL
+);
+INSERT INTO MEDS1 (Med_Name, Med_Qty, Cat_ID, Med_Price, Location_Rack, Min_Stock_Level) VALUES
+('Panadol', 100, 1, 20.00, 'Rack A1', 20),
+('Augmentin', 50, 2, 250.00, 'Rack B2', 15),
+('Vitamin C Tablets', 200, 3, 150.00, 'Rack C3', 30),
+('Cetirizine', 75, 4, 120.00, 'Rack D4', 25),
+('Metformin', 60, 5, 180.00, 'Rack E5', 20),
+('Ibuprofen', 90, 1, 25.00, 'Rack A2', 25),
+('Omeprazole', 70, 6, 200.00, 'Rack F1', 15);
+Select * from MEDS1;
+
+ALTER TABLE MEDS1
+ADD Image_URL VARCHAR(500);
+
+UPDATE MEDS1 SET Image_URL = 'https://i.postimg.cc/PqpbxsPn/NutraC.webp' WHERE Med_Name = 'Vitamin C Tablets';
+UPDATE MEDS1 SET Image_URL = 'https://i.postimg.cc/7CGNgdNb/Augmentin-Tablets625-Mg.webp' WHERE Med_Name = 'Augmentin';
+UPDATE MEDS1 SET Image_URL = 'https://i.postimg.cc/YGQfPFZH/Basic-Care-All-Day-Allergy-Cetirizine-HCl-Tablets-300-Count.jpg' WHERE Med_Name = 'Cetirizine';
+UPDATE MEDS1 SET Image_URL = 'https://i.postimg.cc/QKJMvNjC/risek-20-omeprazole-21-ct-175519.webp' WHERE Med_Name = 'Omeprazole';
+UPDATE MEDS1 SET Image_URL = 'https://i.postimg.cc/N2cMN2qZ/panadol-extend-20-ct-826899.webp' WHERE Med_Name = 'Panadol';
+UPDATE MEDS1 SET Image_URL = 'https://i.postimg.cc/z3C3y7TN/abbott-arinac-forte-ibuprofen-400mg-10-ct-281644.webp' WHERE Med_Name = 'Ibuprofen';
+UPDATE MEDS1 SET Image_URL = 'https://i.postimg.cc/K3Frhzhg/Diabetes-Drug-Metformin-May-Protect-Hips-and-Knees.jpg' WHERE Med_Name = 'Metformin';
+
+-- Verify the updates
+SELECT Med_ID, Med_Name, Image_URL FROM MEDS1;
+
+-- 3. MEDICINE DETAILS
+CREATE TABLE Medicine_Details (
+    Detail_ID INT IDENTITY(1,1) PRIMARY KEY,
+    Med_ID INT NOT NULL,
+    Description TEXT,
+    Usage_Instructions TEXT,
+    Side_Effects TEXT,
+    Storage_Instructions VARCHAR(255),
+    Manufacturer VARCHAR(100),
+    Expiry_Date DATE,
+    Prescription_Required INT DEFAULT 0,
+    Barcode VARCHAR(50) UNIQUE,
+    FOREIGN KEY (Med_ID) REFERENCES MEDS1(Med_ID) ON DELETE CASCADE
+);
+INSERT INTO Medicine_Details (Med_ID, Description, Usage_Instructions, Side_Effects, Storage_Instructions, Manufacturer, Expiry_Date, Prescription_Required, Barcode) VALUES
+(1, 'Pain reliever and fever reducer', 'Take 1-2 tablets every 4-6 hours as needed', 'Nausea, stomach pain', 'Store at room temperature', 'GSK', '2025-12-31', 0, '123456789012'),
+(2, 'Broad-spectrum antibiotic', 'Take as prescribed by doctor, usually twice daily', 'Diarrhea, yeast infections', 'Store below 25°C', 'GlaxoSmithKline', '2024-10-15', 1, '234567890123'),
+(3, 'Vitamin C supplement 500mg', 'Take one tablet daily with food', 'Upset stomach in high doses', 'Store in cool dry place', 'Nature Made', '2026-05-30', 0, '345678901234'),
+(4, 'Antihistamine for allergy relief', 'Take one tablet daily', 'Drowsiness, dry mouth', 'Protect from moisture', 'Pfizer', '2025-08-20', 0, '456789012345'),
+(5, 'Oral diabetes medicine', 'Take as prescribed, usually with meals', 'Nausea, diarrhea', 'Store at room temperature', 'Merck', '2025-11-15', 1, '567890123456');
+Select * from Medicine_Details;
+
+-- 4. SUPPLIERS
+CREATE TABLE suppliers (
+    Sup_ID INT IDENTITY(1,1) PRIMARY KEY,
+    Sup_name NVARCHAR(30) NOT NULL,
+    Sup_phone VARCHAR(15) NOT NULL,
+    Sup_add NVARCHAR(100),
+    Sup_mail NVARCHAR(50),
+    Contact_Person VARCHAR(50),
+);
+INSERT INTO suppliers (Sup_name, Sup_phone, Sup_add, Sup_mail, Contact_Person) VALUES
+('Pak Pharma', '04237891234', 'Lahore, Pakistan', 'info@pakpharma.com', 'Ali Khan'),
+('MediCare Pvt Ltd', '02138974567', 'Karachi, Pakistan', 'support@medicare.com', 'Fatima Ahmed'),
+('Sehat Pharmacy', '0514561237', 'Islamabad, Pakistan', 'contact@sehatpharmacy.com', 'Usman Malik'),
+('Global Health Solutions', '0415674321', 'Faisalabad, Pakistan', 'sales@ghs.com', 'Bilal Hassan'),
+('Pharma Distributors', '0614543210', 'Peshawar, Pakistan', 'info@pharmadist.com', 'Saima Qureshi');
+Select * from suppliers;
+
+UPDATE suppliers SET Contact_Person = 'Abdullah Asad' WHERE Sup_ID = 1;
+UPDATE suppliers SET Contact_Person = 'Amna Saqib' WHERE Sup_ID = 2;
+UPDATE suppliers SET Contact_Person = 'Shiza Shahid' WHERE Sup_ID = 3;
+UPDATE suppliers SET Contact_Person = 'Zain Tahir' WHERE Sup_ID = 4;
+UPDATE suppliers SET Contact_Person = 'Ahsan Rehman' WHERE Sup_ID = 5;
+
+-- Verify the updates
+SELECT * FROM suppliers;
+
+-- 5. PURCHASE ORDERS
+CREATE TABLE Purchase1 (
+    P_ID INT IDENTITY(1,1) PRIMARY KEY,
+    Sup_ID INT NOT NULL,
+    Med_ID INT,
+    P_Qty INT NOT NULL,
+    P_Cost DECIMAL(10,2) NOT NULL,
+    P_Date DATETIME DEFAULT CURRENT_TIMESTAMP,
+    Received_Date DATETIME,
+    Status VARCHAR(20) DEFAULT 'Pending' CHECK (Status IN ('Pending', 'Partial', 'Completed')),
+    Invoice_Number VARCHAR(50),
+    FOREIGN KEY (Sup_ID) REFERENCES suppliers(Sup_ID),
+    FOREIGN KEY (Med_ID) REFERENCES MEDS1(Med_ID)
+);
+INSERT INTO Purchase1 (Sup_ID, Med_ID, P_Qty, P_Cost, P_Date, Received_Date, Status, Invoice_Number) VALUES
+(1, 1, 50, 1000.00, '2024-02-10', '2024-02-12', 'Completed', 'INV-001'),
+(2, 2, 30, 7500.00, '2024-02-12', '2024-02-15', 'Completed', 'INV-002'),
+(3, 3, 100, 15000.00, '2024-02-14', '2024-02-16', 'Completed', 'INV-003'),
+(1, 4, 40, 4800.00, '2024-02-16', '2024-02-18', 'Completed', 'INV-004'),
+(4, 5, 25, 4500.00, '2024-02-20', '2024-02-22', 'Completed', 'INV-005');
+Select * from Purchase1;
+UPDATE EMPLOYEE_LOGIN
+SET E_Password = '$2b$10$OHX2XbEyOgWPJsdw8eniseM686oPPaREuPIkxDCUdWS8E3oyiKUOC'
+WHERE Email = 'ahmed.malik@pharmacy.com';
+-- 6. EMPLOYEES
+CREATE TABLE employee (
+    E_ID INT IDENTITY(1,1) PRIMARY KEY,
+    E_FNAME VARCHAR(30) NOT NULL,
+    E_LNAME VARCHAR(30) NOT NULL,
+    BDATE DATE NOT NULL,
+    E_AGE INT NOT NULL,
+    E_SEX VARCHAR(10) NOT NULL CHECK (E_SEX IN ('Male', 'Female', 'Other')),
+    E_TYPE VARCHAR(20) NOT NULL CHECK (E_TYPE IN ('Admin', 'Pharmacist', 'Cashier', 'Delivery')),
+    E_JDATE DATE NOT NULL,
+    E_SAL DECIMAL(10,2) NOT NULL,
+    E_PHNO VARCHAR(15) NOT NULL,
+    E_MAIL VARCHAR(40),
+    E_ADD VARCHAR(100),
+    Created_At DATETIME DEFAULT GETDATE()
+);
+INSERT INTO employee (E_FNAME, E_LNAME, BDATE, E_AGE, E_SEX, E_TYPE, E_JDATE, E_SAL, E_PHNO, E_MAIL, E_ADD) VALUES
+('Ahmed', 'Malik', '1990-06-15', 34, 'Male', 'Pharmacist', '2020-08-10', 70000, '3015678901', 'ahmed.malik@pharmacy.com', 'Lahore, Pakistan'),
+('Sana', 'Iqbal', '1995-03-22', 29, 'Female', 'Admin', '2021-05-15', 85000, '3126789012', 'sana.iqbal@pharmacy.com', 'Karachi, Pakistan'),
+('Hamza', 'Butt', '1988-12-10', 36, 'Male', 'Delivery', '2019-09-01', 40000, '3341234567', 'hamza.butt@pharmacy.com', 'Faisalabad, Pakistan'),
+('Bilal', 'Hassan', '1985-11-05', 39, 'Male', 'Pharmacist', '2018-03-10', 75000, '3023456789', 'bilal.hassan@pharmacy.com', 'Lahore, Pakistan');
+Select * from employee;
+
+-- 7. EMPLOYEE LOGIN
+CREATE TABLE EMPLOYEE_LOGIN (
+    Login_ID INT IDENTITY(1,1) PRIMARY KEY,
+    E_ID INT NOT NULL,
+    E_Username VARCHAR(50) NOT NULL UNIQUE,
+    E_Password VARCHAR(255) NOT NULL,
+    Email VARCHAR(40) NOT NULL UNIQUE,
+   Role VARCHAR(20) NOT NULL CHECK (Role IN ('Admin', 'Pharmacist', 'Cashier', 'Delivery')),
+    Created_At DATETIME  DEFAULT GETDATE(),
+    Last_Login DATETIME,
+    Status VARCHAR(10) DEFAULT 'Active' CHECK (Status IN ('Active', 'Inactive')),
+    FOREIGN KEY (E_ID) REFERENCES employee(E_ID) ON DELETE CASCADE
+);
+-- Hashed using bcrypt with saltRounds = 10
+DELETE FROM EMPLOYEE_LOGIN WHERE Email IN (
+  'ahmed.malik@pharmacy.com',
+  'sana.iqbal@pharmacy.com',
+  'hamza.butt@pharmacy.com',
+  'bilal.hassan@pharmacy.com'
+);
+
+INSERT INTO EMPLOYEE_LOGIN (E_ID, E_Username, E_Password, Email, Role, Status) VALUES
+(1, 'ahmed.m', '$2b$10$hK4ffqsojIh6BLwZnTa6De0wIGK/dUZUpJj5sK70L6t.ZtqkuJKJa', 'ahmed.malik@pharmacy.com', 'Pharmacist', 'Active'), -- password: hashed_password_1
+
+(2, 'sana.i', '$2b$10$ejpHYYZK0kgR/VqNYZd0AeoZjjQx8/YYpA0x44fL4AHaUSKpNrbCS', 'sana.iqbal@pharmacy.com', 'Admin', 'Active'), -- password: hashed_password_2
+
+(3, 'hamza.b', '$2b$10$8/fmR6pnkYZ0ewD4yiZzreKN0rw3RbFzZAlABaYI40xNw3GCiNLZS', 'hamza.butt@pharmacy.com', 'Delivery', 'Active'), -- password: hashed_password_3
+
+(4, 'bilal.h', '$2b$10$yALQ1zD9A6eRr.2g5UJnaO6QxrxDuL74rQ3qzRZWUtGrmKCE4dcIe', 'bilal.hassan@pharmacy.com', 'Pharmacist', 'Active'); -- password: hashed_password_4
+
+Select * from EMPLOYEE_LOGIN;
+
+UPDATE EMPLOYEE_LOGIN
+SET E_Password = '$$2b$10$OHX2XbEyOgWPJsdw8eniseM686oPPaREuPIkxDCUdWS8E3oyiKUOC'
+WHERE Email = 'ahmed.malik@pharmacy.com';
+
+UPDATE EMPLOYEE_LOGIN
+SET E_Password = '$2b$10$wlb8t/kBx1Yn4iFd9tkjbuOcRe/1L9GNTahhCIuc7K8Yl07RhlFsW'
+WHERE Email = 'sana.iqbal@pharmacy.com';
+
+UPDATE EMPLOYEE_LOGIN
+SET E_Password = '$2b$10$peVqLTI73KSw3iq0OSss6OqFRsCN9WuKfRj/Ql5DYW1Ow8D7hvuAm'
+WHERE Email = 'hamza.butt@pharmacy.com';
+
+UPDATE EMPLOYEE_LOGIN
+SET E_Password = '$2b$10$iPrVl8BHp/Ls18KAXVv61uW7Pf3Gj6Dp5BIDDWHYiKJ8fqnbHWIEK'
+WHERE Email = 'bilal.hassan@pharmacy.com';
+
+-- 8. CUSTOMERS
+CREATE TABLE customer1 (
+    C_ID INT IDENTITY(1,1) PRIMARY KEY,
+    C_FNAME VARCHAR(30) NOT NULL,
+    C_LNAME VARCHAR(30) NOT NULL,
+    C_AGE INT NOT NULL,
+	C_SEX VARCHAR(10) NOT NULL CHECK (C_SEX IN ('Male', 'Female', 'Other')),
+    C_PHNO VARCHAR(15) NOT NULL,
+    C_MAIL VARCHAR(40),
+    C_ADDRESS VARCHAR(100),
+    Loyalty_Points INT DEFAULT 0,
+    Created_At DATETIME DEFAULT  GETDATE(), 
+    Updated_At DATETIME DEFAULT  GETDATE() 
+);
+INSERT INTO customer1 (C_FNAME, C_LNAME, C_AGE, C_SEX, C_PHNO, C_MAIL, C_ADDRESS, Loyalty_Points) VALUES
+('Ali', 'Khan', 35, 'Male', '3001234567', 'ali.khan@email.com', 'House 10, Street 5, Lahore', 150),
+('Fatima', 'Ahmed', 28, 'Female', '3112345678', 'fatima.ahmed@email.com', 'Apartment 21, Block C, Karachi', 75),
+('Usman', 'Malik', 42, 'Male', '3223456789', 'usman.malik@email.com', 'Villa 3, Garden Town, Islamabad', 200),
+('Saima', 'Qureshi', 31, 'Female', '3334567890', 'saima.qureshi@email.com', 'Flat 15, Gulberg, Lahore', 50),
+('Bilal', 'Hassan', 45, 'Male', '3445678901', 'bilal.hassan@email.com', 'House 25, Model Town, Faisalabad', 300);
+Select * from customer1;
+--8.1 CUSTOMER LOGIN
+CREATE TABLE CUSTOMER_LOGIN (
+    Login_ID INT IDENTITY(1,1) PRIMARY KEY,
+    C_ID INT NOT NULL,
+    C_Username VARCHAR(50) NOT NULL UNIQUE,
+    C_Password VARCHAR(255) NOT NULL,
+    Email VARCHAR(40) NOT NULL UNIQUE,
+    Created_At DATETIME DEFAULT GETDATE(),
+    Last_Login DATETIME,
+    Status VARCHAR(10) DEFAULT 'Active' CHECK (Status IN ('Active', 'Inactive')),
+    FOREIGN KEY (C_ID) REFERENCES customer1(C_ID) ON DELETE CASCADE
+);
+
+INSERT INTO CUSTOMER_LOGIN (C_ID, C_Username, C_Password, Email, Status) VALUES
+(1, 'ali.k', 'hashed_password_1', 'ali.khan@email.com', 'Active'),
+(2, 'fatima.a', 'hashed_password_2', 'fatima.ahmed@email.com', 'Active'),
+(3, 'usman.m', 'hashed_password_3', 'usman.malik@email.com', 'Active'),
+(4, 'saima.q', 'hashed_password_4', 'saima.qureshi@email.com', 'Active'),
+(5, 'bilal.h', 'hashed_password_5', 'bilal.hassan@email.com', 'Active');
+
+-- Query to view the table
+SELECT * FROM CUSTOMER_LOGIN;
+
+-- 9. DELIVERY ADDRESSES
+CREATE TABLE Delivery_Addresses (
+    Address_ID INT IDENTITY(1,1) PRIMARY KEY,
+    C_ID INT NOT NULL,
+   Address_Type VARCHAR(10) DEFAULT 'Home' CHECK (Address_Type IN ('Home', 'Work', 'Other')),
+    Address_Line VARCHAR(255) NOT NULL,
+    City VARCHAR(50) NOT NULL,
+    Postal_Code VARCHAR(10),
+    FOREIGN KEY (C_ID) REFERENCES customer1(C_ID) ON DELETE CASCADE
+);
+INSERT INTO Delivery_Addresses (C_ID, Address_Type, Address_Line, City, Postal_Code) VALUES
+(1, 'Home', 'House 10, Street 5', 'Lahore', '54000'),
+(1, 'Work', 'Office 302, Trade Tower, Main Boulevard', 'Lahore', '54001'),
+(2, 'Home', 'Apartment 21, Block C', 'Karachi', '75500'),
+(3, 'Home', 'Villa 3, Garden Town', 'Islamabad', '44000'),
+(4, 'Home', 'Flat 15, Gulberg', 'Lahore', '54660');
+Select * from Delivery_Addresses;
+
+-- 10. PRESCRIPTIONS
+CREATE TABLE Prescriptions (
+    Prescription_ID INT IDENTITY(1,1) PRIMARY KEY,
+    C_ID INT NOT NULL,
+    Doctor_Name VARCHAR(100) NOT NULL,
+    Prescription_Image VARCHAR(255),
+    Upload_Date DATETIME DEFAULT CURRENT_TIMESTAMP,
+    Address_Type VARCHAR(10) DEFAULT 'Home'CHECK (Address_Type IN ('Home', 'Work', 'Other')),
+    E_ID INT, -- Pharmacist who processed
+    Notes TEXT,
+    Expiry_Date DATE,
+    Refill_Count INT DEFAULT 0,
+    Last_Refill_Date DATE,
+    Next_Refill_Date DATE,
+    FOREIGN KEY (C_ID) REFERENCES customer1(C_ID),
+    FOREIGN KEY (E_ID) REFERENCES employee(E_ID)
+);
+INSERT INTO Prescriptions (C_ID, Doctor_Name, E_ID, Expiry_Date, Refill_Count) VALUES
+(1, 'Dr. Asif Mahmood', 1, '2024-12-31', 2),
+(2, 'Dr. Samina Akhtar', 1, '2024-06-30', 1),
+(3, 'Dr. Haroon Siddiqui', 1, '2025-01-15', 3),
+(4, 'Dr. Farah Khan', 1, '2024-09-30', 2),
+(5, 'Dr. Imran Sheikh', 1, '2024-11-30', 1);
+Select * from Prescriptions;
+
+-- 11. SALES
+CREATE TABLE Sales (
+    S_ID INT IDENTITY(1,1) PRIMARY KEY,
+    S_Date DATETIME DEFAULT CURRENT_TIMESTAMP,
+    Tot_Amt DECIMAL(10,2) NOT NULL,
+    C_ID INT,
+    E_ID INT NOT NULL,
+    Prescription_ID INT,
+     Payment_Method VARCHAR(15) NOT NULL 
+    CHECK (Payment_Method IN ('Cash', 'Card', 'Mobile', 'Insurance')),
+      Payment_Status VARCHAR(10) DEFAULT 'Completed' 
+    CHECK (Payment_Status IN ('Pending', 'Completed', 'Refunded'))
+    FOREIGN KEY (C_ID) REFERENCES customer1(C_ID),
+    FOREIGN KEY (E_ID) REFERENCES employee(E_ID),
+    FOREIGN KEY (Prescription_ID) REFERENCES Prescriptions(Prescription_ID)
+);
+INSERT INTO Sales (S_Date, Tot_Amt, C_ID, E_ID, Prescription_ID, Payment_Method, Payment_Status) VALUES
+('2024-03-01 10:15:00', 190.00, 1, 1, 3, 'Card', 'Completed'),
+('2024-03-02 14:30:00', 250.00, 2, 1, 4, 'Cash', 'Completed'),
+('2024-03-03 11:45:00', 750.00, 3, 1, 5, 'Mobile', 'Completed'),
+('2024-03-04 16:20:00', 360.00, 4, 1, NULL, 'Cash', 'Completed'),
+('2024-03-05 09:30:00', 150.00, 5, 1, NULL, 'Card', 'Completed');
+Select * from Sales;
+
+-- 12. SALES ITEMS
+CREATE TABLE SALES_ITEMS (
+    Sale_Item_ID INT IDENTITY(1,1) PRIMARY KEY,
+    Sale_ID INT NOT NULL,
+    Med_ID INT NOT NULL,
+    Sale_Qty INT NOT NULL,
+    Unit_Price DECIMAL(10,2) NOT NULL,
+    Tot_Price DECIMAL(10,2) NOT NULL,
+    Discount DECIMAL(10,2) DEFAULT 0,
+    FOREIGN KEY (Sale_ID) REFERENCES Sales(S_ID) ON DELETE CASCADE,
+    FOREIGN KEY (Med_ID) REFERENCES MEDS1(Med_ID)
+);
+INSERT INTO SALES_ITEMS (Sale_ID, Med_ID, Sale_Qty, Unit_Price, Tot_Price, Discount) VALUES
+(1, 1, 2, 20.00, 40.00, 0),
+(1, 3, 1, 150.00, 150.00, 0),
+(2, 2, 1, 250.00, 250.00, 0),
+(3, 3, 5, 150.00, 750.00, 0),
+(4, 4, 3, 120.00, 360.00, 0),
+(5, 1, 5, 20.00, 100.00, 0),
+(5, 6, 2, 25.00, 50.00, 0);
+Select * from SALES_ITEMS;
+
+-- 13. DELIVERY
+CREATE TABLE Delivery (
+    D_ID INT IDENTITY(1,1) PRIMARY KEY,
+    C_ID INT NOT NULL,
+    S_ID INT, -- Link to sale
+    E_ID INT, -- Delivery person
+    Delivery_Address_ID INT,
+    Delivery_Date DATE,
+    Delivery_Time_Slot VARCHAR(20) CHECK (
+    Delivery_Time_Slot IN ('9AM-12PM', '12PM-3PM', '3PM-6PM', '6PM-9PM')),
+    Delivery_Status VARCHAR(20) DEFAULT 'Pending' CHECK (Delivery_Status IN ('Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled')),
+    Delivery_Notes TEXT,
+    FOREIGN KEY (C_ID) REFERENCES customer1(C_ID),
+    FOREIGN KEY (S_ID) REFERENCES Sales(S_ID),
+    FOREIGN KEY (E_ID) REFERENCES employee(E_ID),
+    FOREIGN KEY (Delivery_Address_ID) REFERENCES Delivery_Addresses(Address_ID)
+);
+INSERT INTO Delivery (C_ID, S_ID, E_ID, Delivery_Address_ID, Delivery_Date, Delivery_Time_Slot, Delivery_Status, Delivery_Notes) VALUES
+(1, 1, 3, 1, '2024-03-02', '3PM-6PM', 'Delivered', 'Left at front desk'),
+(2, 2, 3, 3, '2024-03-03', '12PM-3PM', 'Delivered', 'Handed to recipient'),
+(3, 3, 3, 4, '2024-03-04', '6PM-9PM', 'Delivered', 'Neighbor accepted'),
+(4, 4, 3, 5, '2024-03-05', '9AM-12PM', 'Delivered', 'No issues'),
+(5, 5, 3, 2, '2024-03-06', '3PM-6PM', 'Processing', 'Scheduled for delivery');
+Select * from Delivery;
+
+-- 14. INVENTORY LOG
+CREATE TABLE inventory_log (
+    log_id INT IDENTITY(1,1) PRIMARY KEY,
+    med_id INT NOT NULL,
+    change_amount INT NOT NULL,
+    previous_qty INT NOT NULL,
+    new_qty INT NOT NULL,
+    reason VARCHAR(255),
+    changed_by INT,
+   changed_at DATETIME DEFAULT GETDATE(),
+   reference_type VARCHAR(20) NOT NULL CHECK (reference_type IN ('Purchase', 'Sale', 'Adjustment', 'Return', 'Transfer', 'Damage')),
+    reference_id INT,
+    FOREIGN KEY (med_id) REFERENCES MEDS1(Med_ID),
+    FOREIGN KEY (changed_by) REFERENCES employee(E_ID)
+);
+INSERT INTO inventory_log (med_id, change_amount, previous_qty, new_qty, reason, changed_by, reference_type, reference_id) VALUES
+(1, -2, 100, 98, 'Sale to customer', 1, 'Sale', 1),
+(3, -1, 200, 199, 'Sale to customer', 1, 'Sale', 1),
+(2, -1, 50, 49, 'Sale to customer', 1, 'Sale', 2),
+(3, -5, 199, 194, 'Sale to customer', 1, 'Sale', 3),
+(4, -3, 75, 72, 'Sale to customer', 1, 'Sale', 4),
+(1, -5, 98, 93, 'Sale to customer', 1, 'Sale', 5),
+(6, -2, 90, 88, 'Sale to customer', 1, 'Sale', 5);
+
+UPDATE employee
+SET E_TYPE = EL.Role
+FROM employee e
+JOIN EMPLOYEE_LOGIN EL ON e.E_ID = EL.E_ID
+WHERE e.E_TYPE != EL.Role;
+-- Drop the Devices table
+DROP TABLE Devices;
+
+-- Drop the WellBeingProducts table
+DROP TABLE WellBeingProducts;
+
+CREATE TABLE Devices (
+  Device_ID INT PRIMARY KEY IDENTITY(1,1),
+  Device_Name VARCHAR(100) NOT NULL,
+  Device_Type VARCHAR(100),
+  Device_Price DECIMAL(10,2) NOT NULL,
+  Device_Qty INT NOT NULL,
+  Supplier_ID INT FOREIGN KEY REFERENCES suppliers(Sup_ID),
+  Location_Rack VARCHAR(50),
+  Description VARCHAR(255),
+  Warranty_Period VARCHAR(50),
+  Image_URL VARCHAR(255)
+);
+
+
+select* from Devices
+INSERT INTO Devices 
+(Device_Name, Device_Type, Device_Price, Device_Qty, Supplier_ID, Location_Rack, Description, Warranty_Period, Image_URL)
+VALUES
+-- Omron BP Monitor (verified image)
+('Omron BP Monitor', 'Blood Pressure Monitor', 5999.00, 10, 1, 'A1', 'Accurate blood pressure monitor with IntelliSense tech', '2 years',
+ 'https://postimg.cc/wtf6kcS3][img]https://i.postimg.cc/wtf6kcS3/omrm2b2706-1-1.png'),
+
+-- Fitbit Inspire 3 (official product image)
+('Fitbit Inspire 3', 'Fitness Tracker', 11499.00, 15, 2, 'B2', 'Tracks heart rate, sleep, and activity', '1 year',
+ 'https://postimg.cc/Lq69f0Qr][img]https://i.postimg.cc/Lq69f0Qr/1650539094-010-02645-02.jpg'),
+
+
+('Mysulin Injection', 'Insulin Injection Device', 12499.00, 12, 2, 'D5', 'Insulin for treatment of type 1 diabetes and advanced type 2 diabetes where diet control is insufficient', '2 years',
+ 'https://postimg.cc/NLNzfCRK][img]https://i.postimg.cc/NLNzfCRK/Mysulin-R-Product-Packshot.webp')
+
+-- Withings Thermo (official product image)
+('Withings Thermo', 'Smart Thermometer', 8499.00, 8, 2, 'D4', 'Contactless thermometer with app syncing', '1 year',
+ 'https://postimg.cc/G4Rh3pF3][img]https://i.postimg.cc/G4Rh3pF3/WH21280-0019-00-front-800x600.jpg'),
+
+-- Accu-Chek Instant (official Roche product image)
+('Accu-Chek Instant', 'Glucose Monitor', 3999.00, 20, 1, 'E5', 'Instant blood glucose measurement with memory', '18 months',
+ 'https://postimg.cc/D8LwKGbY][img]https://i.postimg.cc/D8LwKGbY/61l-Bg-Av8-UDL-SL1080.jpg');
+
+ INSERT INTO Devices 
+(Device_Name, Device_Type, Device_Price, Device_Qty, Supplier_ID, Location_Rack, Description, Warranty_Period, Image_URL)
+VALUES
+('Mysulin Injection', 'Insulin Injection Device', 12499.00, 12, 2, 'D5', 'Insulin for treatment of type 1 diabetes and advanced type 2 diabetes where diet control is insufficient', '2 years',
+ 'https://i.postimg.cc/NLNzfCRK/Mysulin-R-Product-Packshot.webp');
+
+ CREATE TABLE WellBeingProducts (
+  Product_ID INT PRIMARY KEY IDENTITY(1,1),
+  Product_Name VARCHAR(100) NOT NULL,
+  Product_Type VARCHAR(100),
+  Product_Price DECIMAL(10,2) NOT NULL,
+  Product_Qty INT NOT NULL,
+  Supplier_ID INT FOREIGN KEY REFERENCES suppliers(Sup_ID),
+  Location_Rack VARCHAR(50),
+  Description VARCHAR(255),
+  Usage_Instructions VARCHAR(255),
+  Warranty_Period VARCHAR(50),
+  Image_URL VARCHAR(255)
+);
+INSERT INTO WellBeingProducts 
+(Product_Name, Product_Type, Product_Price, Product_Qty, Supplier_ID, Location_Rack, Description, Usage_Instructions, Warranty_Period, Image_URL)
+VALUES
+-- Product 1: Vitamin D Tablets
+('Vitamin D3 Tablets', 'Nutritional Supplement', 599.00, 50, 1, 'W1', 'Supports bone health and immunity.', 'Take 1 tablet daily after meals.', 'N/A',
+ 'https://postimg.cc/JDsRYHLx][img]https://i.postimg.cc/JDsRYHLx/vitamin-d3-50-mcgnt14371100-chewable-tablets-64c16e2fd9a06.png[/img][/url]
+'),
+
+-- Product 2: Omega-3 Fish Oil
+('Omega-3 Fish Oil', 'Heart Health Supplement', 899.00, 30, 2, 'W2', 'Promotes cardiovascular health.', 'Take 1 capsule twice daily.', 'N/A',
+ 'https://postimg.cc/bSvV91fY][img]https://i.postimg.cc/bSvV91fY/38.avif'),
+
+-- Product 3: Ashwagandha Capsules
+('Ashwagandha Capsules', 'Ayurvedic Supplement', 749.00, 40, 1, 'W3', 'Helps reduce stress and anxiety.', 'Take 1-2 capsules with water.', 'N/A',
+ 'https://postimg.cc/Q9vh2NN3][img]https://i.postimg.cc/Q9vh2NN3/0074615578846.webp');
+
+
+ -- Alter Devices table to fix image URLs
+UPDATE Devices
+SET Image_URL = 'https://i.postimg.cc/wtf6kcS3/omrm2b2706-1-1.png'
+WHERE Device_Name = 'Omron BP Monitor';
+
+UPDATE Devices
+SET Image_URL = 'https://i.postimg.cc/Lq69f0Qr/1650539094-010-02645-02.jpg'
+WHERE Device_Name = 'Fitbit Inspire 3';
+
+UPDATE Devices
+SET Image_URL = 'https://i.postimg.cc/NLNzfCRK/Mysulin-R-Product-Packshot.webp'
+WHERE Device_Name = 'Mysulin Injection';
+
+UPDATE Devices
+SET Image_URL = 'https://i.postimg.cc/G4Rh3pF3/WH21280-0019-00-front-800x600.jpg'
+WHERE Device_Name = 'Withings Thermo';
+
+UPDATE Devices
+SET Image_URL = 'https://i.postimg.cc/D8LwKGbY/61l-Bg-Av8-UDL-SL1080.jpg'
+WHERE Device_Name = 'Accu-Chek Instant';
+
+-- Alter WellBeingProducts table to fix image URLs
+UPDATE WellBeingProducts
+SET Image_URL = 'https://i.postimg.cc/JDsRYHLx/vitamin-d3-50-mcgnt14371100-chewable-tablets-64c16e2fd9a06.png'
+WHERE Product_Name = 'Vitamin D3 Tablets';
+
+UPDATE WellBeingProducts
+SET Image_URL = 'https://i.postimg.cc/bSvV91fY/38.avif'
+WHERE Product_Name = 'Omega-3 Fish Oil';
+
+UPDATE WellBeingProducts
+SET Image_URL = 'https://i.postimg.cc/Q9vh2NN3/0074615578846.webp'
+WHERE Product_Name = 'Ashwagandha Capsules';
+
+
+-- 15 CART Table
+
+
+CREATE TABLE Cart (
+    Cart_ID INT IDENTITY(1,1) PRIMARY KEY,
+    C_ID INT,  -- Customer ID
+    Created_At DATETIME DEFAULT GETDATE(),
+    FOREIGN KEY (C_ID) REFERENCES customer1(C_ID) ON DELETE CASCADE
+);
+select* from WellBeingProducts 
+CREATE TABLE Cart_Items (
+    CartItem_ID INT IDENTITY(1,1) PRIMARY KEY,
+    Cart_ID INT NOT NULL,
+    Med_ID INT NOT NULL,
+    Quantity INT NOT NULL CHECK (Quantity > 0),
+    Price_At_Added DECIMAL(10,2) NOT NULL, -- Capture price at time of adding to cart
+    FOREIGN KEY (Cart_ID) REFERENCES Cart(Cart_ID) ON DELETE CASCADE,
+    FOREIGN KEY (Med_ID) REFERENCES MEDS1(Med_ID) ON DELETE CASCADE
+);
+-- Step 1: Create a new cart for the customer
+INSERT INTO Cart (C_ID) VALUES (1);
+
+-- Get the new Cart_ID (assuming it's 1)
+-- Step 2: Add medicines to the cart
+INSERT INTO Cart_Items (Cart_ID, Med_ID, Quantity, Price_At_Added)
+VALUES 
+(1, 1, 2, 20.00),  -- 2 Panadol @ Rs. 20 each
+(1, 4, 1, 120.00); -- 1 Cetirizine @ Rs. 120 each
+
+
+
+--******************************************************************VIEWS**********************************************************************************--
+
+Create View UserProfile As 
+Select C_id as UserId, C_Fname+' '+C_Lname as FullName, C_PHNO as Phone, C_Mail as Email, C_Address as Address, Loyalty_Points, Created_At as Registration, Updated_At as LastUpdated,(Select Count(*) from sales where C_ID=customer1.C_ID) as TotalOrers, (Select Count(Tot_Amt) from sales where C_ID=customer1.C_ID) as TotalSpent
+from customer1;
+
+
+Select * from UserProfile;
+
+--Medicine Search & Categories – Enable users to search for medicines by name, category, or symptoms.
+Create View MedSearch As
+Select Meds1.Med_ID,Med_Name as MedicineName, Cat_Name as Category, Med_Price as Price, Location_Rack,Prescription_Required,Expiry_Date
+from MEDS1 join CATEGRY1 on Meds1.Cat_ID=CATEGRY1.Cat_ID join Medicine_Details on Meds1.Med_ID=Medicine_Details.Med_ID;
+
+Select * from MedSearch;
+
+--Online Ordering & Home Delivery – Let users order medicines online and get them delivered.
+Create View OrderAndDeliver As 
+Select Sales.S_ID as OrderID, C_Fname+' '+C_Lname as FullName, S_Date as DateOrdered,Tot_Amt as TotalAmount,Payment_Method,Payment_Status,Delivery_Status
+from Sales join customer1 on sales.C_ID=customer1.C_ID left join Delivery on Sales.S_ID=Delivery.S_ID;
+
+Select * from OrderAndDeliver;
+
+--Prescription Upload – Users can upload prescriptions, and pharmacists can verify them before dispensing medicines.
+Create View UploadPrescription As
+Select Prescription_ID, C_Fname+' '+C_Lname as FullName, Doctor_Name, Upload_Date, E_ID as ProcessedBy
+from Prescriptions join customer1 on Prescriptions.C_ID=customer1.C_ID;
+
+Select * from UploadPrescription;
+
+--Online Ordering & Home Delivery – Let users order medicines online and get them delivered.
+Create View OrderAndDeliver As 
+Select Sales.S_ID as OrderID, C_Fname+' '+C_Lname as FullName, S_Date as DateOrdered,Tot_Amt as TotalAmount,Payment_Method,Payment_Status,Delivery_Status
+from Sales join customer1 on sales.C_ID=customer1.C_ID left join Delivery on Sales.S_ID=Delivery.S_ID;
+
+Select * from OrderAndDeliver;
+
+--Prescription Upload – Users can upload prescriptions, and pharmacists can verify them before dispensing medicines.
+Create View UploadPrescription As
+Select Prescription_ID, C_Fname+' '+C_Lname as FullName, Doctor_Name, Upload_Date, E_ID as ProcessedBy
+from Prescriptions join customer1 on Prescriptions.C_ID=customer1.C_ID;
+
+Select * from UploadPrescription;
+
+--Pharmacy Locator – Help users find nearby pharmacies with stock availability.
+Create View StockCheck As
+Select Med_Name as MedicineName,Cat_Name as Category, Med_Qty as RemainingQuantity,Location_Rack
+From Meds1 join CATEGRY1 on MEDS1.Cat_ID=CATEGRY1.Cat_ID;
+
+Select * from StockCheck;
+
+--Live Chat with Pharmacists – Users can consult a pharmacist through chat.
+Create View LiveChat As
+Select E_ID,E_FNAME+' '+E_Lname as FullName, E_PHNO as Phone, E_MAIL as Email
+from employee
+where E_TYPE='Pharmacist';
+
+Select * from LiveChat;
+
+--Order Tracking – Allow users to track the status of their orders in real time.
+Create View OrderTrack As
+Select Sales.S_ID as OrderId,  C_Fname+' '+C_Lname as FullName, S_Date as DateOrdered,Tot_Amt as TotalAmount,Payment_Method,Payment_Status,Delivery_Date,Delivery_Time_Slot,Delivery_Status
+from Sales join customer1 on sales.C_ID=customer1.C_ID join Delivery on Delivery.S_ID=Sales.S_ID join Delivery_Addresses on Delivery.Delivery_Address_ID=Delivery_Addresses.Address_ID;
+
+Select * from OrderTrack;
+
+--Payment Integration – Support payments via credit/debit cards, mobile wallets, or cash on delivery
+Create View PaymentInfo As
+Select S_ID as OrderId, Tot_Amt as Total_Payment, Payment_Method, Payment_Status
+from Sales;
+
+Select * from PaymentInfo;
+
+--Customer Prescription History View
+CREATE VIEW customer_prescriptions AS
+SELECT p.Prescription_ID, c.C_ID, c.C_FNAME + ' ' + c.C_LNAME AS FullName,
+       p.Doctor_Name, p.Upload_Date, p.Expiry_Date, p.Refill_Count,
+       e.E_FNAME + ' ' + e.E_LNAME AS Processed_By
+FROM Prescriptions p
+JOIN customer1 c ON p.C_ID = c.C_ID
+LEFT JOIN employee e ON p.E_ID = e.E_ID;
+
+Select * from customer_prescriptions;
+
+--Order History View (for customers to view past orders)
+CREATE VIEW customer_order_history AS
+SELECT s.S_ID AS OrderID, s.S_Date AS OrderDate, s.Tot_Amt AS TotalAmount,
+       s.Payment_Method, s.Payment_Status, d.Delivery_Status,
+       d.Delivery_Date, d.Delivery_Time_Slot,
+       COUNT(si.Sale_Item_ID) AS TotalItems
+FROM Sales s
+LEFT JOIN Delivery d ON s.S_ID = d.S_ID
+LEFT JOIN SALES_ITEMS si ON s.S_ID = si.Sale_ID
+GROUP BY s.S_ID, s.C_ID, s.S_Date, s.Tot_Amt, s.Payment_Method, 
+         s.Payment_Status, d.Delivery_Status, d.Delivery_Date, d.Delivery_Time_Slot;
+
+Select * from customer_order_history;
+
+ALTER VIEW customer_order_history AS
+SELECT s.C_ID, 
+       s.S_ID AS OrderID, 
+       s.S_Date AS OrderDate, 
+       s.Tot_Amt AS TotalAmount,
+       s.Payment_Method, 
+       s.Payment_Status, 
+       d.Delivery_Status,
+       d.Delivery_Date, 
+       d.Delivery_Time_Slot,
+       COUNT(si.Sale_Item_ID) AS TotalItems
+FROM Sales s
+LEFT JOIN Delivery d ON s.S_ID = d.S_ID
+LEFT JOIN SALES_ITEMS si ON s.S_ID = si.Sale_ID
+GROUP BY s.C_ID, s.S_ID, s.S_Date, s.Tot_Amt, s.Payment_Method, 
+         s.Payment_Status, d.Delivery_Status, d.Delivery_Date, d.Delivery_Time_Slot;
+
+ALTER TABLE Sales ALTER COLUMN E_ID INT NULL;
+
+SELECT * FROM MedSearch WHERE Category LIKE '%Pain Relief%';
+
+SELECT * FROM Cart;
+SELECT * FROM Cart_Items;
+
+select* from Prescriptions
+select* from MEDS1
+
+CREATE VIEW SupplierDetails AS
+SELECT 
+    Sup_ID,
+    Sup_name AS SupplierName,
+    Sup_phone AS Phone,
+    Sup_add AS Address,
+    Sup_mail AS Email,
+    Contact_Person
+FROM suppliers;
+
+ALTER TABLE Cart_Items
+ADD Device_ID INT,
+    Product_ID INT,
+    FOREIGN KEY (Device_ID) REFERENCES Devices(Device_ID) ON DELETE CASCADE,
+    FOREIGN KEY (Product_ID) REFERENCES WellBeingProducts(Product_ID) ON DELETE CASCADE;
+
+
+	ALTER TABLE SALES_ITEMS
+ADD Device_ID INT NULL,
+    Product_ID INT NULL,
+    CONSTRAINT FK_SALES_ITEMS_Devices FOREIGN KEY (Device_ID) REFERENCES Devices(Device_ID),
+    CONSTRAINT FK_SALES_ITEMS_WellBeingProducts FOREIGN KEY (Product_ID) REFERENCES WellBeingProducts(Product_ID);
